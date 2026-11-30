@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "afiafacil"
+version = "1.0.0"
+description = "Sistema de apoio à gestão do serviço de afiação de alicates e tesouras"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+afiafacil = "afiafacil.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

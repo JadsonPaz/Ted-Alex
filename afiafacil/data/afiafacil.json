@@ -1,0 +1,266 @@
+{
+  "versao": 1,
+  "usuarios": [
+    {
+      "id": 1,
+      "nome": "Administrador",
+      "login": "admin",
+      "perfil": "Administrador",
+      "ativo": true,
+      "salt": "fac0ab480abd317d2a6429984ecd2d94",
+      "senha_hash": "cc5ab65589b183ca4987088d4519af1e80a0055d3f1e00856edff4be0fa5ef91"
+    },
+    {
+      "id": 2,
+      "nome": "Colaborador",
+      "login": "colaborador",
+      "perfil": "Colaborador",
+      "ativo": true,
+      "salt": "649d90e8d59b18864e36fa40fcba935b",
+      "senha_hash": "be97c59cf1f1f96f980f704f7522705119d8cda4b8e80e17cd1c710ce3f84f41"
+    }
+  ],
+  "clientes": [
+    {
+      "id": 1,
+      "nome": "Maria Salão Bela Unha",
+      "telefone": "(11) 98765-4321",
+      "observacoes": "Manicure profissional. Prefere afiação bem fina.",
+      "cadastrado_em": "2026-09-10"
+    },
+    {
+      "id": 2,
+      "nome": "Joana Manicure",
+      "telefone": "(11) 99123-4567",
+      "observacoes": "Geralmente traz 5 a 8 alicates a cada 15 dias.",
+      "cadastrado_em": "2026-09-18"
+    },
+    {
+      "id": 3,
+      "nome": "Carlos Barbearia Vintage",
+      "telefone": "(11) 97654-3210",
+      "observacoes": "Tesouras fio navalha e fio laser especiais.",
+      "cadastrado_em": "2026-10-01"
+    },
+    {
+      "id": 4,
+      "nome": "Ateliê Linhas & Agulhas (Dona Lurdes)",
+      "telefone": "(11) 98877-6655",
+      "observacoes": "Tesouras de costura pesadas e de corte tradicional.",
+      "cadastrado_em": "2026-10-03"
+    },
+    {
+      "id": 5,
+      "nome": "Patrícia Silva",
+      "telefone": "(11) 99555-1234",
+      "observacoes": "Cliente residencial, alicates e tesouras de uso doméstico.",
+      "cadastrado_em": "2026-10-08"
+    }
+  ],
+  "pedidos": [
+    {
+      "id": 101,
+      "cliente_id": 1,
+      "data_abertura": "2026-10-12",
+      "previsao": "2026-10-14T00:00:00",
+      "observacao_previsao": "",
+      "observacoes": "Afiação com corte suave para cutículas sensíveis.",
+      "motivo_cancelamento": null,
+      "data_entrega": null,
+      "entrega_confirmada_por": null,
+      "itens": [
+        {
+          "id": 1,
+          "tipo": "Alicate de Cutícula",
+          "descricao": "Mundial 777 Inox",
+          "valor": "15.00",
+          "status": "Pronto",
+          "observacao_estado": ""
+        },
+        {
+          "id": 2,
+          "tipo": "Alicate de Cutícula",
+          "descricao": "Mundial 722 Mola Dupla",
+          "valor": "15.00",
+          "status": "Pronto",
+          "observacao_estado": ""
+        },
+        {
+          "id": 3,
+          "tipo": "Tesoura de Cutícula",
+          "descricao": "Mundial Ponta Curva",
+          "valor": "15.00",
+          "status": "Pronto",
+          "observacao_estado": ""
+        }
+      ],
+      "comunicacoes": [],
+      "historico": []
+    },
+    {
+      "id": 102,
+      "cliente_id": 2,
+      "data_abertura": "2026-10-13",
+      "previsao": "2026-10-15T00:00:00",
+      "observacao_previsao": "",
+      "observacoes": "Troca de mola solicitada no primeiro alicate.",
+      "motivo_cancelamento": null,
+      "data_entrega": null,
+      "entrega_confirmada_por": null,
+      "itens": [
+        {
+          "id": 1,
+          "tipo": "Alicate de Cutícula",
+          "descricao": "Mundial 522 Clássico + Ajuste Mola",
+          "valor": "17.00",
+          "status": "Em afiação",
+          "observacao_estado": ""
+        },
+        {
+          "id": 2,
+          "tipo": "Alicate de Unha",
+          "descricao": "Mundial 520 Lâmina Reta",
+          "valor": "15.00",
+          "status": "Em afiação",
+          "observacao_estado": ""
+        }
+      ],
+      "comunicacoes": [],
+      "historico": []
+    },
+    {
+      "id": 103,
+      "cliente_id": 3,
+      "data_abertura": "2026-10-14",
+      "previsao": "2026-10-16T00:00:00",
+      "observacao_previsao": "",
+      "observacoes": "Cuidado redobrado com o fio navalha de precisão.",
+      "motivo_cancelamento": null,
+      "data_entrega": null,
+      "entrega_confirmada_por": null,
+      "itens": [
+        {
+          "id": 1,
+          "tipo": "Tesoura de Cabelo",
+          "descricao": "Tesoura Fio Navalha 6.0 pol",
+          "valor": "25.00",
+          "status": "Recebido",
+          "observacao_estado": ""
+        },
+        {
+          "id": 2,
+          "tipo": "Tesoura de Cabelo",
+          "descricao": "Tesoura Desfiadeira Dentada",
+          "valor": "25.00",
+          "status": "Recebido",
+          "observacao_estado": ""
+        }
+      ],
+      "comunicacoes": [],
+      "historico": []
+    },
+    {
+      "id": 104,
+      "cliente_id": 5,
+      "data_abertura": "2026-10-10",
+      "previsao": "2026-10-12T00:00:00",
+      "observacao_previsao": "",
+      "observacoes": "Retirado pela própria cliente.",
+      "motivo_cancelamento": null,
+      "data_entrega": "2026-10-12",
+      "entrega_confirmada_por": "Própria cliente",
+      "itens": [
+        {
+          "id": 1,
+          "tipo": "Tesoura de Costura",
+          "descricao": "Tesoura Mundial Alfaiate 8 pol",
+          "valor": "20.00",
+          "status": "Entregue",
+          "observacao_estado": ""
+        }
+      ],
+      "comunicacoes": [],
+      "historico": []
+    },
+    {
+      "id": 105,
+      "cliente_id": 4,
+      "data_abertura": "2026-10-09",
+      "previsao": "2026-10-11T00:00:00",
+      "observacao_previsao": "",
+      "observacoes": "",
+      "motivo_cancelamento": "Cliente preferiu comprar uma tesoura nova devido ao desgaste da lâmina antiga.",
+      "data_entrega": null,
+      "entrega_confirmada_por": null,
+      "itens": [
+        {
+          "id": 1,
+          "tipo": "Tesoura de Costura",
+          "descricao": "Tesoura de Picar Antiga",
+          "valor": "25.00",
+          "status": "Cancelado",
+          "observacao_estado": ""
+        }
+      ],
+      "comunicacoes": [],
+      "historico": []
+    }
+  ],
+  "movimentacoes": [
+    {
+      "id": 1,
+      "tipo": "Gasto",
+      "valor": "75.00",
+      "descricao": "Compra de rebolos e lixas para afiação",
+      "data": "2026-10-10",
+      "forma_pagamento": "",
+      "pedido_id": null
+    },
+    {
+      "id": 2,
+      "tipo": "Recebimento",
+      "valor": "20.00",
+      "descricao": "Pagamento recebido - Pedido #104 (Patrícia Silva)",
+      "data": "2026-10-12",
+      "forma_pagamento": "",
+      "pedido_id": 104
+    },
+    {
+      "id": 3,
+      "tipo": "Recebimento",
+      "valor": "45.00",
+      "descricao": "Adiantamento - Pedido #101 (Maria Salão Bela Unha)",
+      "data": "2026-10-12",
+      "forma_pagamento": "",
+      "pedido_id": 101
+    },
+    {
+      "id": 4,
+      "tipo": "Gasto",
+      "valor": "28.50",
+      "descricao": "Compra de óleo lubrificante de precisão e molas",
+      "data": "2026-10-13",
+      "forma_pagamento": "",
+      "pedido_id": null
+    },
+    {
+      "id": 5,
+      "tipo": "Devolução",
+      "valor": "15.00",
+      "descricao": "Devolução de sinal - Pedido cancelado #105 (Ateliê Lurdes)",
+      "data": "2026-10-13",
+      "forma_pagamento": "",
+      "pedido_id": 105
+    },
+    {
+      "id": 6,
+      "tipo": "Recebimento",
+      "valor": "60.00",
+      "descricao": "Recebimento à vista - Serviços avulsos",
+      "data": "2026-10-14",
+      "forma_pagamento": "",
+      "pedido_id": null
+    }
+  ],
+  "tentativas_negadas": []
+}

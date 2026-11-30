@@ -1,0 +1,2 @@
+# O sistema usa apenas a biblioteca padrão do Python 3.11 ou superior.
+# Não há dependências para instalar.
