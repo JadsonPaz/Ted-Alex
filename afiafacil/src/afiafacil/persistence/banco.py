@@ -80,3 +80,42 @@ class Banco:
 
     def esta_vazio(self):
         return not (len(self.usuarios) or len(self.clientes) or len(self.pedidos) or len(self.movimentacoes))
+
+    def fazer_backup(self, destino=None):
+        """Cria uma cópia de backup do banco em disco."""
+        if not self._armazenamento:
+            raise PersistenciaError("Banco em memória não possui arquivo para backup.")
+        self.salvar()
+        return self._armazenamento.criar_backup(destino)
+
+    @staticmethod
+    def _validar_backup(dados):
+        """Valida estrutura, registros e relacionamentos do backup em memória antes de substituir os dados."""
+        if not isinstance(dados, dict):
+            raise PersistenciaError("O arquivo de backup não possui formato válido.")
+        colecoes_obrigatorias = ("usuarios", "clientes", "pedidos", "movimentacoes")
+        for chave in colecoes_obrigatorias:
+            if chave not in dados or not isinstance(dados[chave], list):
+                raise PersistenciaError(f"Estrutura de backup incompatível: coleção '{chave}' ausente ou inválida.")
+        if "tentativas_negadas" in dados and not isinstance(dados["tentativas_negadas"], list):
+            raise PersistenciaError("Estrutura de backup incompatível: coleção 'tentativas_negadas' inválida.")
+        validador = Banco()
+        validador._carregar_dados(dados)
+
+    def restaurar_backup(self, origem):
+        """Valida integralmente o backup e só então substitui o arquivo principal e recarrega os repositórios."""
+        if not self._armazenamento:
+            raise PersistenciaError("Banco em memória não possui arquivo para restaurar.")
+        dados = self._armazenamento.restaurar_backup(origem, validador=self._validar_backup)
+        self._carregando = True
+        try:
+            self._carregar_dados(dados)
+        finally:
+            self._carregando = False
+        return True
+
+    def listar_backups(self):
+        """Lista os backups disponíveis."""
+        if not self._armazenamento:
+            return []
+        return self._armazenamento.listar_backups()

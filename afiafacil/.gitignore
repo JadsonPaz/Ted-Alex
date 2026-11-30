@@ -1,0 +1,29 @@
+# Bytecode e cache do Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest e cobertura de testes
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Ambientes virtuais
+.venv/
+venv/
+ENV/
+
+# Empacotamento e distribuição
+build/
+dist/
+*.egg-info/
+
+# Arquivos de dados de tempo de execução e temporários
+data/afiafacil.json
+data/*.tmp
+data/backups/
+*.bak
+
+# Preservar dados iniciais de exemplo e marcadores
+!data/.gitkeep
+!data/dados_iniciais.json

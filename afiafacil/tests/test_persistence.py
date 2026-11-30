@@ -43,6 +43,34 @@ class TestArmazenamento(BaseArquivo):
         with self.assertRaises(PersistenciaError):
             ArmazenamentoJSON(self.caminho).carregar()
 
+    def test_backup_e_restauracao(self):
+        arm = ArmazenamentoJSON(self.caminho)
+        with self.assertRaises(PersistenciaError):
+            arm.criar_backup()
+        arm.salvar({"clientes": [{"nome": "Original"}]})
+        copia = arm.criar_backup()
+        self.assertTrue(copia.exists())
+        self.assertEqual(len(arm.listar_backups()), 1)
+
+        # altera o arquivo original
+        arm.salvar({"clientes": [{"nome": "Modificado"}]})
+        self.assertEqual(arm.carregar()["clientes"][0]["nome"], "Modificado")
+
+        # restaura do backup
+        dados = arm.restaurar_backup(copia)
+        self.assertEqual(dados["clientes"][0]["nome"], "Original")
+        self.assertEqual(arm.carregar()["clientes"][0]["nome"], "Original")
+
+    def test_restaurar_backup_invalido_ou_inexistente(self):
+        self.caminho.parent.mkdir(parents=True, exist_ok=True)
+        arm = ArmazenamentoJSON(self.caminho)
+        with self.assertRaises(PersistenciaError):
+            arm.restaurar_backup(self.caminho.parent / "fantasma.bak")
+        corrompido = self.caminho.parent / "corrompido.bak"
+        corrompido.write_text("invalido", encoding="utf-8")
+        with self.assertRaises(PersistenciaError):
+            arm.restaurar_backup(corrompido)
+
 
 class TestBanco(BaseArquivo):
     def test_dados_sobrevivem_ao_reabrir(self):
@@ -53,7 +81,7 @@ class TestBanco(BaseArquivo):
             {"tipo": "Tesoura", "descricao": "Ponta curva", "valor": "20,00"}], "2026-11-25 17:30".replace(" ", "T"), "urgente")
         s.pedidos.avancar(admin, pedido.id, "Em afiação")
         s.pedidos.avancar(admin, pedido.id, "Pronto")
-        s.pedidos.registrar_comunicacao(colab, pedido.id, "WhatsApp", "avisado")
+        s.pedidos.registrar_comunicacao(admin, pedido.id, "WhatsApp", "avisado")
         s.pedidos.editar(admin, pedido.id, observacoes="muito urgente")
         s.financeiro.lancar(admin, "Recebimento", 10, "sinal", forma_pagamento="Pix", pedido_id=pedido.id)
 
@@ -68,7 +96,7 @@ class TestBanco(BaseArquivo):
         self.assertIs(p2.status, StatusItem.PRONTO)
         self.assertEqual([i.valor for i in p2.itens], [Decimal("15.00"), Decimal("20.00")])
         self.assertEqual(p2.itens[0].observacao_estado, "mola frouxa")
-        self.assertEqual((p2.comunicacoes[0].canal.value, p2.comunicacoes[0].responsavel), ("WhatsApp", "Joao Lima"))
+        self.assertEqual((p2.comunicacoes[0].canal.value, p2.comunicacoes[0].responsavel), ("WhatsApp", "Dona Ana"))
         self.assertEqual(p2.historico[0].usuario, "Dona Ana")
         m2 = b.movimentacoes.listar()[0]
         self.assertIs(m2.pedido, p2)
@@ -97,6 +125,60 @@ class TestBanco(BaseArquivo):
         s2 = Sistema(self.caminho)
         novo = s2.clientes.cadastrar(s2.banco.usuarios.buscar_por_login("admin"), "Joana", "(11) 99123-4567")
         self.assertEqual(novo.id, 2)
+
+    def test_banco_fazer_backup_e_restaurar(self):
+        s, admin, _, _ = criar_sistema(self.caminho)
+        s.clientes.cadastrar(admin, "Cliente Inicial", "(11) 98765-4321")
+        backup = s.banco.fazer_backup()
+        self.assertTrue(backup.exists())
+        self.assertFalse(backup.with_suffix(backup.suffix + ".tmp").exists())
+        self.assertIn(backup, s.banco.listar_backups())
+
+        # altera dados
+        s.clientes.cadastrar(admin, "Cliente Depois", "(11) 91234-5678")
+        self.assertEqual(len(s.banco.clientes), 2)
+
+        # restaura
+        s.banco.restaurar_backup(backup)
+        self.assertEqual(len(s.banco.clientes), 1)
+        self.assertEqual(s.banco.clientes.obter(1).nome, "Cliente Inicial")
+
+    def test_restauracao_invalida_preserva_arquivo_principal_e_memoria(self):
+        s, admin, _, _ = criar_sistema(self.caminho)
+        s.clientes.cadastrar(admin, "Cliente Seguro", "(11) 98765-4321")
+        conteudo_original = self.caminho.read_text(encoding="utf-8")
+
+        casos_invalidos = [
+            ("json_invalido.bak", "{ json quebrado"),
+            ("lista.bak", "[1, 2, 3]"),
+            ("estrutura_incompativel.bak", json.dumps({"outro_sistema": True})),
+            ("colecao_tipo_errado.bak", json.dumps({
+                "usuarios": [], "clientes": "nao_e_lista", "pedidos": [], "movimentacoes": []
+            })),
+            ("cliente_sem_campos.bak", json.dumps({
+                "usuarios": [], "clientes": [{"id": 1}], "pedidos": [], "movimentacoes": []
+            })),
+            ("pedido_cliente_inexistente.bak", json.dumps({
+                "usuarios": [],
+                "clientes": [],
+                "pedidos": [{
+                    "id": 101, "cliente_id": 999, "data_abertura": "2026-10-01",
+                    "itens": [{"id": 1, "tipo": "A", "descricao": "B", "valor": "10.00", "status": "Recebido"}]
+                }],
+                "movimentacoes": []
+            })),
+        ]
+
+        for nome_arquivo, payload in casos_invalidos:
+            with self.subTest(caso=nome_arquivo):
+                arq_bak = self.caminho.parent / nome_arquivo
+                arq_bak.write_text(payload, encoding="utf-8")
+                with self.assertRaises(PersistenciaError):
+                    s.banco.restaurar_backup(arq_bak)
+                # Garante que nem o arquivo principal nem o estado em memória foram modificados
+                self.assertEqual(self.caminho.read_text(encoding="utf-8"), conteudo_original)
+                self.assertEqual(len(s.banco.clientes), 1)
+                self.assertEqual(s.banco.clientes.obter(1).nome, "Cliente Seguro")
 
     def test_crud_de_clientes(self):
         b = Banco(self.caminho)

@@ -421,9 +421,9 @@ class TestUsuario(unittest.TestCase):
         for acao in Acao:
             self.assertTrue(admin.pode(acao))
 
-    def test_colaborador_so_consulta_cadastra_cliente_e_comunica(self):
+    def test_colaborador_permissoes(self):
         colab = Usuario.criar("Colaborador", "Joao", "joao", "senha123")
-        permitidas = {Acao.CONSULTAR, Acao.CADASTRAR_CLIENTE, Acao.REGISTRAR_COMUNICACAO}
+        permitidas = {Acao.CONSULTAR, Acao.CADASTRAR_CLIENTE, Acao.REGISTRAR_PEDIDO}
         for acao in Acao:
             self.assertEqual(colab.pode(acao), acao in permitidas, acao)
 

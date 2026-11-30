@@ -140,7 +140,7 @@ class Administrador(Usuario):
 class Colaborador(Usuario):
     perfil = Perfil.COLABORADOR
 
-    _ACOES = frozenset({Acao.CONSULTAR, Acao.CADASTRAR_CLIENTE, Acao.REGISTRAR_COMUNICACAO})
+    _ACOES = frozenset({Acao.CONSULTAR, Acao.CADASTRAR_CLIENTE, Acao.REGISTRAR_PEDIDO})
 
     def acoes_permitidas(self):
         return self._ACOES

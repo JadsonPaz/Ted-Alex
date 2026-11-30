@@ -82,6 +82,23 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(self.s.banco.tentativas_negadas[0].login, "joao")
         self.assertIs(self.s.banco.pedidos.obter(101).status, StatusItem.RECEBIDO)
 
+    def test_colaborador_bloqueado_ao_comunicar(self):
+        self.s.clientes.cadastrar(self.admin, "Maria", "(11) 98765-4321")
+        pedido = self.s.pedidos.criar(self.admin, 1, [{"tipo": "A", "descricao": "B", "valor": 10}])
+        self.s.pedidos.avancar(self.admin, pedido.id, "Em afiação")
+        self.s.pedidos.avancar(self.admin, pedido.id, "Pronto")
+        _, texto = executar(self.s, ["joao", "senha123", "3", "6", "101", "WhatsApp", "", "0", "0"])
+        self.assertIn("Erro: O perfil Colaborador não tem permissão para registrar comunicação.", texto)
+        self.assertEqual(self.s.banco.tentativas_negadas[0].login, "joao")
+
+    def test_colaborador_cria_pedido_pela_cli(self):
+        self.s.clientes.cadastrar(self.admin, "Maria", "(11) 98765-4321")
+        respostas = ["joao", "senha123", "3", "1", "1", "Tesoura", "Ponta fina", "25", "", "", "", "", "0", "0"]
+        codigo, texto = executar(self.s, respostas)
+        self.assertEqual(codigo, 0)
+        self.assertIn("Pedido criado: Pedido #101 - Maria - Recebido - 1 item(ns) - R$ 25,00", texto)
+        self.assertEqual(self.s.banco.tentativas_negadas, [])
+
     def test_aviso_de_duplicidade_e_recusa(self):
         self.s.clientes.cadastrar(self.admin, "Maria Souza", "(11) 98765-4321")
         _, texto = executar(self.s, ["admin", "admin123", "2", "1", "Maria Souza", "(11) 91111-2222", "", "n", "0", "0"])
@@ -170,6 +187,26 @@ class TestCLI(unittest.TestCase):
                 codigo = main(["--db", str(caminho)])
             self.assertEqual(codigo, 1)
             self.assertIn("corrompido", saida.getvalue())
+
+
+    def test_backup_cli_administrador(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "teste_cli.json"
+            s, admin, _, _ = criar_sistema(caminho)
+            s.clientes.cadastrar(admin, "Maria", "(11) 98765-4321")
+            respostas = ["admin", "admin123", "5", "6", "", "0", "0"]
+            codigo, texto = executar(s, respostas)
+            self.assertEqual(codigo, 0)
+            self.assertIn("Backup realizado com sucesso", texto)
+            self.assertEqual(len(s.banco.listar_backups()), 1)
+
+    def test_backup_cli_bloqueado_para_colaborador(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "teste_cli.json"
+            s, _, _, _ = criar_sistema(caminho)
+            respostas = ["joao", "senha123", "5", "6", "0", "0"]
+            codigo, texto = executar(s, respostas)
+            self.assertIn("Erro: O perfil Colaborador não tem permissão para gerenciar usuários.", texto)
 
 
 if __name__ == "__main__":

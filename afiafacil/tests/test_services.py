@@ -96,8 +96,12 @@ class TestPermissoes(BaseServicos):
             self.s.pedidos.editar(self.colab, pedido.id, observacoes="x")
         with self.assertRaises(PermissaoNegadaError):
             self.s.pedidos.confirmar_entrega(self.colab, pedido.id, "Cliente")
+
+    def test_colaborador_nao_registra_comunicacao(self):
+        pedido = self.novo_pedido()
+        self.deixar_pronto(pedido)
         with self.assertRaises(PermissaoNegadaError):
-            self.s.pedidos.criar(self.colab, self.cliente.id, ITENS)
+            self.s.pedidos.registrar_comunicacao(self.colab, pedido.id, "WhatsApp")
 
     def test_colaborador_nao_acessa_financeiro(self):
         with self.assertRaises(PermissaoNegadaError):
@@ -114,13 +118,28 @@ class TestPermissoes(BaseServicos):
         self.assertEqual((tentativa.login, tentativa.acao, tentativa.data),
                          ("joao", "alterar status", self.relogio.agora))
 
-    def test_colaborador_consulta_cadastra_cliente_e_comunica(self):
+    def test_colaborador_pode_criar_pedido_vinculado_a_cliente(self):
+        pedido = self.s.pedidos.criar(self.colab, self.cliente.id, ITENS, "2026-11-30", "pedido do colaborador")
+        self.assertIsNotNone(pedido.id)
+        self.assertIs(pedido.cliente, self.cliente)
+        self.assertEqual(len(pedido.itens), 2)
+        self.assertEqual(self.s.banco.tentativas_negadas, [])
+
+    def test_colaborador_consulta_e_cadastra_cliente(self):
         pedido = self.novo_pedido()
         self.deixar_pronto(pedido)
         self.assertEqual(len(self.s.pedidos.listar(self.colab)), 1)
         self.assertIsNotNone(self.s.clientes.cadastrar(self.colab, "Joana", "(11) 99123-4567"))
-        self.s.pedidos.registrar_comunicacao(self.colab, pedido.id, "WhatsApp")
         self.assertEqual(self.s.banco.tentativas_negadas, [])
+
+    def test_edicao_de_pedidos_encerrados_e_bloqueada(self):
+        pedido = self.novo_pedido()
+        self.deixar_pronto(pedido)
+        self.s.pedidos.confirmar_entrega(self.admin, pedido.id, "Cliente")
+        with self.assertRaises(RegraDeNegocioError):
+            self.s.pedidos.editar(self.admin, pedido.id, observacoes="tentativa em entregue")
+        with self.assertRaises(PermissaoNegadaError):
+            self.s.pedidos.editar(self.colab, pedido.id, observacoes="tentativa colab")
 
     def test_usuario_inativo_nao_usa_o_sistema(self):
         self.s.usuarios.desativar(self.admin, "joao")
@@ -250,11 +269,11 @@ class TestPedidos(BaseServicos):
     def test_comunicacao_guarda_data_canal_e_responsavel(self):  # RF07, CA07
         p = self.novo_pedido()
         with self.assertRaises(RegraDeNegocioError):
-            self.s.pedidos.registrar_comunicacao(self.colab, p.id, "WhatsApp")
+            self.s.pedidos.registrar_comunicacao(self.admin, p.id, "WhatsApp")
         self.deixar_pronto(p)
-        self.s.pedidos.registrar_comunicacao(self.colab, p.id, "whatsapp", "avisado pela manhã")
+        self.s.pedidos.registrar_comunicacao(self.admin, p.id, "whatsapp", "avisado pela manhã")
         c = p.comunicacoes[0]
-        self.assertEqual((c.data, c.canal.value, c.responsavel), (self.relogio.agora, "WhatsApp", "Joao Lima"))
+        self.assertEqual((c.data, c.canal.value, c.responsavel), (self.relogio.agora, "WhatsApp", "Dona Ana"))
 
     def test_entrega_exige_confirmacao_e_lanca_recebimento(self):  # RN10
         p = self.novo_pedido()

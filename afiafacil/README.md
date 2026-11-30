@@ -22,7 +22,7 @@ O sistema controla clientes, pedidos com vários itens, status de cada item, pre
 ## Instalação
 
 ```bash
-git clone <link-do-repositorio>
+git clone https://github.com/JadsonPaz/Ted-Alex.git
 cd afiafacil
 ```
 
@@ -57,13 +57,21 @@ As senhas podem ser trocadas na criação com `python scripts/seed.py --senha-ad
 |---|---|---|
 | Consultar clientes e pedidos | sim | sim |
 | Cadastrar clientes | sim | sim |
-| Registrar comunicação ao cliente | sim | sim |
-| Registrar pedidos, alterar status, confirmar entrega, editar e cancelar | sim | não |
-| Financeiro (lançar e consultar) | sim | não |
+| Abrir novos pedidos vinculados a clientes | sim | sim |
+| Confirmar comunicação de conclusão ao cliente | sim | não |
+| Alterar status dos itens e avançar etapas | sim | não |
+| Confirmar entrega de pedidos | sim | não |
+| Editar pedidos (abertos) | sim | não |
+| Cancelar pedidos | sim | não |
+| Resumo financeiro geral e lançamentos | sim | não |
 | Excluir cliente sem pedidos | sim | não |
-| Gerenciar usuários e ver tentativas negadas | sim | não |
+| Gerenciar usuários, ver tentativas negadas, backup e restauração | sim | não |
 
-Tentativas de usar uma função proibida são bloqueadas e registradas (menu Usuários, opção "Tentativas de acesso negadas").
+Tentativas de usar uma função restrita ao perfil são bloqueadas e registradas em auditoria (menu Usuários e Administração, opção "Tentativas de acesso negadas").
+
+### Interface e limitações de escopo
+
+O sistema possui interface de linha de comando (CLI) navegável por menus de terminal, adequada para a avaliação de Programação Orientada a Objetos, persistência e testes automatizados. Os requisitos de responsividade mobile-first e utilização em smartphone (RNF02, CA11 no PDF de entrega / CA16 na versão consolidada de 26 páginas) foram demonstrados no protótipo web da TED 02 e **não** são atendidos pela interface de terminal atual.
 
 ### Exemplo de uso
 
@@ -84,7 +92,7 @@ python -m unittest
 
 Para ver o nome de cada teste: `python -m unittest -v`. Para rodar um arquivo só: `python -m unittest tests.test_models`.
 
-A suíte tem mais de 170 testes (`unittest`) e todos devem passar. Ela cobre modelos, serviços e permissões, persistência em arquivo, a interface de linha de comando e o desempenho (RNF05).
+A suíte possui 186 testes (`unittest`) e todos devem passar. Ela cobre modelos, serviços e permissões, persistência em arquivo (incluindo backup e restauração), a interface de linha de comando e o desempenho (RNF05).
 
 ## Estrutura do projeto
 
@@ -116,9 +124,11 @@ afiafacil/
     └── alteracoes_justificadas.md
 ```
 
-## Persistência
+## Persistência e Backup
 
 Os dados ficam em um único arquivo JSON (`data/afiafacil.json`). Cada operação de cadastro, atualização ou exclusão grava o arquivo, que é substituído de forma atômica (gravação em arquivo temporário e troca). Ao abrir o sistema os dados são carregados e as referências entre objetos (pedido para cliente, movimentação para pedido) são refeitas. Se o arquivo estiver corrompido o sistema avisa e não o sobrescreve.
+
+O sistema dispõe de rotinas locais de **backup** e **restauração** (armazenadas em `data/backups/` com registro de data/hora), acessíveis pelo menu administrativo na CLI ou pela classe `Banco`. Como limitação técnica do projeto acadêmico, o mecanismo opera exclusivamente em nível local em arquivo JSON, sem replicação em nuvem ou bancos de dados relacionais externos.
 
 ## Aplicação dos pilares da POO
 

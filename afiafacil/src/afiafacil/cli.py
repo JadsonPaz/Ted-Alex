@@ -2,6 +2,7 @@
 import argparse
 import sys
 from datetime import datetime
+from pathlib import Path
 
 from .exceptions import AfiaFacilError, ClienteDuplicadoError
 from .models import Acao, StatusItem, TipoMovimentacao
@@ -335,12 +336,14 @@ class AplicacaoCLI:
 
     # ----- usuários -----
     def _menu_usuarios(self):
-        self._menu("Usuários", [
+        self._menu("Usuários e Administração", [
             ("Listar usuários", self._listar_usuarios),
             ("Criar colaborador", self._criar_colaborador),
             ("Desativar usuário", lambda: self._alterar_usuario(False)),
             ("Reativar usuário", lambda: self._alterar_usuario(True)),
             ("Tentativas de acesso negadas", self._tentativas),
+            ("Fazer backup dos dados", self._fazer_backup),
+            ("Restaurar backup", self._restaurar_backup),
         ])
 
     def _listar_usuarios(self):
@@ -367,6 +370,34 @@ class AplicacaoCLI:
             self._dizer(str(t))
         if not tentativas:
             self._dizer("Nenhuma tentativa negada registrada.")
+
+    def _fazer_backup(self):
+        self.usuario.exigir(Acao.GERENCIAR_USUARIOS)
+        destino = self._ler("Caminho do arquivo de destino (vazio = pasta backups automática): ")
+        caminho = self.sistema.banco.fazer_backup(destino or None)
+        self._dizer(f"Backup realizado com sucesso: {caminho}")
+
+    def _restaurar_backup(self):
+        self.usuario.exigir(Acao.GERENCIAR_USUARIOS)
+        backups = self.sistema.banco.listar_backups()
+        if backups:
+            self._dizer("\nBackups encontrados:")
+            for i, b in enumerate(backups, 1):
+                self._dizer(f"  {i}. {b.name}")
+        caminho = self._ler("Informe o caminho ou nome do arquivo de backup: ")
+        if not caminho:
+            self._dizer("Restauração cancelada.")
+            return
+        caminho_path = Path(caminho)
+        if not caminho_path.exists() and self.sistema.banco.caminho:
+            tentativa = self.sistema.banco._armazenamento.pasta_backups / caminho
+            if tentativa.exists():
+                caminho_path = tentativa
+        if not self._confirmar("ATENÇÃO: A restauração substituirá os dados atuais. Confirma?"):
+            self._dizer("Restauração cancelada.")
+            return
+        self.sistema.banco.restaurar_backup(caminho_path)
+        self._dizer("Dados restaurados com sucesso a partir do backup.")
 
 
 def main(argv=None):
